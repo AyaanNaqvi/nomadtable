@@ -1,11 +1,11 @@
 import React from 'react';
-import { View, Text, Modal, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, Modal, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Avatar from './Avatar';
 import { useApp } from '../context/AppContext';
 import { colors, radius, spacing } from '../theme/colors';
 
-export default function EventSheet({ event, visible, onClose }) {
+export default function EventSheet({ event, visible, onClose, onJoined }) {
   const { actions, joinedEventIds } = useApp();
   if (!event) return null;
   const joined = joinedEventIds.includes(event.id);
@@ -72,8 +72,8 @@ export default function EventSheet({ event, visible, onClose }) {
               <TouchableOpacity
                 style={[styles.actionBtn, { backgroundColor: colors.blue }]}
                 onPress={() => {
-                  actions.joinEvent(event.id);
-                  Alert.alert('Tickets reserved', `You're in for "${event.title}".`);
+                  const chat = actions.joinEvent(event.id);
+                  onJoined?.(chat);
                 }}
               >
                 <Ionicons name="ticket-outline" size={16} color="#fff" />

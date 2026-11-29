@@ -8,43 +8,46 @@ import {
   FlatList,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import TopBar from '../components/TopBar';
 import MapBackground from '../components/MapBackground';
-import { TravelerPin, EventPin, PricePin } from '../components/MapPins';
+import { EventPin } from '../components/MapPins';
 import CategoryChips from '../components/CategoryChips';
 import EventSheet from '../components/EventSheet';
-import TravelerSheet from '../components/TravelerSheet';
+import CreateEventSheet from '../components/CreateEventSheet';
 import Avatar from '../components/Avatar';
 import { useApp } from '../context/AppContext';
-import { TRAVELERS, EVENTS, HOSTELS, CATEGORIES } from '../data/mockData';
+import { CATEGORIES } from '../data/mockData';
 import { colors, radius, spacing } from '../theme/colors';
 
 export default function ExploreScreen() {
-  const { notInterestedIds } = useApp();
+  const navigation = useNavigation();
+  const { notInterestedIds, events: allEvents, actions } = useApp();
+  const events = useMemo(() => allEvents.filter((e) => e.status !== 'past'), [allEvents]);
+  const [createOpen, setCreateOpen] = useState(false);
   const [activeCategory, setActiveCategory] = useState('all');
   const [viewMode, setViewMode] = useState('map');
   const [selectedEvent, setSelectedEvent] = useState(null);
-  const [selectedTraveler, setSelectedTraveler] = useState(null);
 
   const visibleEvents = useMemo(
     () =>
-      EVENTS.filter((e) => !notInterestedIds.includes(e.id)).filter(
+      events.filter((e) => !notInterestedIds.includes(e.id)).filter(
         (e) => activeCategory === 'all' || e.category === activeCategory
       ),
-    [activeCategory, notInterestedIds]
+    [events, activeCategory, notInterestedIds]
   );
 
   const counts = useMemo(() => {
-    const base = { all: EVENTS.filter((e) => !notInterestedIds.includes(e.id)).length };
+    const base = { all: events.filter((e) => !notInterestedIds.includes(e.id)).length };
     CATEGORIES.forEach((c) => {
       if (c.id === 'all') return;
-      base[c.id] = EVENTS.filter(
+      base[c.id] = events.filter(
         (e) => e.category === c.id && !notInterestedIds.includes(e.id)
       ).length;
     });
     return base;
-  }, [notInterestedIds]);
+  }, [events, notInterestedIds]);
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -54,7 +57,7 @@ export default function ExploreScreen() {
         <View style={styles.searchBar}>
           <Ionicons name="search" size={16} color={colors.textFaint} />
           <TextInput
-            placeholder="Search city, event, or traveler"
+            placeholder="Search city or event"
             placeholderTextColor={colors.textFaint}
             style={styles.searchInput}
           />
@@ -78,25 +81,6 @@ export default function ExploreScreen() {
         <View style={styles.mapContainer}>
           <MapBackground />
 
-          <TouchableOpacity style={styles.travelersPill}>
-            <Text style={styles.travelersPillText}>100+ Travelers Here</Text>
-            <Ionicons name="chevron-forward" size={14} color={colors.text} />
-          </TouchableOpacity>
-
-          {TRAVELERS.map((t) => (
-            <TravelerPin
-              key={t.id}
-              traveler={t}
-              onPress={setSelectedTraveler}
-              style={{
-                left: `${t.x}%`,
-                top: `${t.y}%`,
-                marginLeft: -18,
-                marginTop: -18,
-              }}
-            />
-          ))}
-
           {visibleEvents.map((ev) => (
             <EventPin
               key={ev.id}
@@ -107,18 +91,6 @@ export default function ExploreScreen() {
                 top: `${ev.y}%`,
                 marginLeft: -17,
                 marginTop: -34,
-              }}
-            />
-          ))}
-
-          {HOSTELS.map((h) => (
-            <PricePin
-              key={h.id}
-              hostel={h}
-              style={{
-                left: `${h.x}%`,
-                top: `${h.y}%`,
-                marginLeft: -20,
               }}
             />
           ))}
@@ -136,7 +108,7 @@ export default function ExploreScreen() {
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity style={styles.fab}>
+          <TouchableOpacity style={styles.fab} onPress={() => setCreateOpen(true)}>
             <Ionicons name="add" size={28} color="#fff" />
           </TouchableOpacity>
         </View>
@@ -175,12 +147,21 @@ export default function ExploreScreen() {
         event={selectedEvent}
         visible={!!selectedEvent}
         onClose={() => setSelectedEvent(null)}
+        onJoined={(chat) => {
+          setSelectedEvent(null);
+          if (chat) navigation.navigate('ChatThread', { conversation: chat });
+        }}
       />
-      <TravelerSheet
-        traveler={selectedTraveler}
-        visible={!!selectedTraveler}
-        onClose={() => setSelectedTraveler(null)}
-        onChat={() => setSelectedTraveler(null)}
+      <CreateEventSheet
+        visible={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreate={(data) => {
+          const created = actions.createEvent(data);
+          setActiveCategory('all');
+          setViewMode('map');
+          setCreateOpen(false);
+          setSelectedEvent(created);
+        }}
       />
     </SafeAreaView>
   );
@@ -224,23 +205,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginBottom: spacing.md,
   },
-  travelersPill: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: '#fff',
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  travelersPillText: { fontSize: 12, fontWeight: '700', color: colors.text },
   mapControls: {
     position: 'absolute',
     bottom: spacing.md,

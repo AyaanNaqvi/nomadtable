@@ -12,6 +12,7 @@ import ChatScreen from './src/screens/ChatScreen';
 import ChatThreadScreen from './src/screens/ChatThreadScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import NotificationsScreen from './src/screens/NotificationsScreen';
+import MyEventsScreen from './src/screens/MyEventsScreen';
 import { colors } from './src/theme/colors';
 
 const Tab = createBottomTabNavigator();
@@ -81,6 +82,7 @@ export default function App() {
             component={NotificationsScreen}
             options={{ presentation: 'modal' }}
           />
+          <Stack.Screen name="MyEvents" component={MyEventsScreen} />
           <Stack.Screen
             name="ChatThread"
             component={ChatThreadScreen}

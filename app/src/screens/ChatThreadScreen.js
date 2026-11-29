@@ -20,10 +20,9 @@ export default function ChatThreadScreen() {
   const { params } = useRoute();
   const conversation = params?.conversation;
   const [text, setText] = useState('');
-  const [messages, setMessages] = useState([
-    { id: 'm1', fromMe: false, text: conversation?.lastMessage ?? 'Hey!' },
-    { id: 'm2', fromMe: true, text: "Yes, I'll be there 🙌" },
-  ]);
+  const [messages, setMessages] = useState(
+    conversation?.messages ?? [{ id: 'm1', fromMe: false, text: conversation?.lastMessage ?? 'Hey!' }]
+  );
 
   const send = () => {
     if (!text.trim()) return;
@@ -52,6 +51,7 @@ export default function ChatThreadScreen() {
               item.fromMe ? styles.bubbleMine : styles.bubbleTheirs,
             ]}
           >
+            {item.sender && <Text style={styles.sender}>{item.sender}</Text>}
             <Text style={[styles.bubbleText, item.fromMe && { color: '#fff' }]}>{item.text}</Text>
           </View>
         )}
@@ -93,6 +93,7 @@ const styles = StyleSheet.create({
   bubbleTheirs: { backgroundColor: colors.bg, alignSelf: 'flex-start' },
   bubbleMine: { backgroundColor: colors.primary, alignSelf: 'flex-end' },
   bubbleText: { fontSize: 14, color: colors.text },
+  sender: { fontSize: 11, fontWeight: '700', color: colors.primary, marginBottom: 2 },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',

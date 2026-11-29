@@ -1,13 +1,15 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import Avatar from '../components/Avatar';
 import { useApp } from '../context/AppContext';
 import { colors, radius, spacing } from '../theme/colors';
 
 export default function ProfileScreen() {
-  const { user, joinedEventIds } = useApp();
+  const navigation = useNavigation();
+  const { user, joinedEventIds, myEvents } = useApp();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -44,6 +46,12 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.menu}>
+          <MenuRow
+            icon="calendar-outline"
+            label="My events"
+            badge={myEvents.length}
+            onPress={() => navigation.navigate('MyEvents')}
+          />
           <MenuRow icon="person-outline" label="Edit profile" />
           <MenuRow icon="shield-checkmark-outline" label="Safety & verification" />
           <MenuRow icon="notifications-outline" label="Notification settings" />
@@ -65,11 +73,16 @@ function Stat({ label, value }) {
   );
 }
 
-function MenuRow({ icon, label, danger }) {
+function MenuRow({ icon, label, danger, badge, onPress }) {
   return (
-    <TouchableOpacity style={styles.menuRow}>
+    <TouchableOpacity style={styles.menuRow} onPress={onPress}>
       <Ionicons name={icon} size={18} color={danger ? colors.primary : colors.textDim} />
       <Text style={[styles.menuLabel, danger && { color: colors.primary }]}>{label}</Text>
+      {badge > 0 && (
+        <View style={styles.menuBadge}>
+          <Text style={styles.menuBadgeText}>{badge}</Text>
+        </View>
+      )}
       <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
     </TouchableOpacity>
   );
@@ -119,4 +132,14 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.divider,
   },
   menuLabel: { flex: 1, fontSize: 14, fontWeight: '500', color: colors.text },
+  menuBadge: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  menuBadgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
 });

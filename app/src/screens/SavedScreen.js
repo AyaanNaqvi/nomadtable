@@ -4,19 +4,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Avatar from '../components/Avatar';
 import { useApp } from '../context/AppContext';
-import { EVENTS } from '../data/mockData';
 import { colors, radius, spacing } from '../theme/colors';
 
 export default function SavedScreen() {
-  const { savedEventIds, joinedEventIds, actions } = useApp();
+  const { events, savedEventIds, joinedEventIds, actions } = useApp();
 
   const savedEvents = useMemo(
-    () => EVENTS.filter((e) => savedEventIds.includes(e.id)),
-    [savedEventIds]
+    () => events.filter((e) => savedEventIds.includes(e.id) && e.status !== 'past'),
+    [events, savedEventIds]
   );
   const joinedEvents = useMemo(
-    () => EVENTS.filter((e) => joinedEventIds.includes(e.id)),
-    [joinedEventIds]
+    () => events.filter((e) => joinedEventIds.includes(e.id) && e.status !== 'past'),
+    [events, joinedEventIds]
   );
 
   const sections = [
